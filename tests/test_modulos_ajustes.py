@@ -490,12 +490,26 @@ def test_diagrama_do_projetos_fica_na_trilha_do_proprio_fluxo(client):
 
 TITULOS_FINANCEIRO = [
     "Valores do serviço — os 3 cenários", "Cenário 1 — Contratual (N1, M1 e S1)",
-    "Cenário 2 — Projetos (D1)", "Cenário 3 — Atendimento CLT",
+    "Cenário 2 — Projetos (D1)", "Cenário 3 — Atendimento CLT", "Cenário 4 — Logística (L1)",
 ]
 
 
 def _diagramas_financeiro(client):
     return {d["titulo"]: d for d in client.get("/api/diagramas", params={"fluxo": "financeiro"}).json()}
+
+
+def test_financeiro_tem_o_diagrama_do_l1_com_os_dois_fluxos(client):
+    """L1 = chamado só de valor logístico: Atendimento (chamado → OS criada → despesa de
+    logística) e Reversa (chamado → entregar reversas → custo → fim) no MESMO diagrama."""
+    d = _diagramas_financeiro(client)["Cenário 4 — Logística (L1)"]
+    m = d["mermaid"]
+    assert d["kind"] == "ideal"
+    assert m.count("subgraph ") == 2
+    for trecho in ("Atendimento · Expedição", "Reversa", "OS criada", "despesa de logística",
+                   "Entregar reversas", "custo da reversa", "FIM"):
+        assert trecho in m
+    # dois fluxos separados: nenhuma aresta liga um ao outro
+    assert "n3 --> n4" not in m and "n2 --> n5" not in m
 
 
 def test_financeiro_nasce_com_a_visao_geral_e_um_diagrama_por_cenario(client):
@@ -521,6 +535,9 @@ def test_financeiro_nasce_com_a_visao_geral_e_um_diagrama_por_cenario(client):
                                 "Filho nunca vê o valor"),
         TITULOS_FINANCEIRO[3]: ("sigla CLT na abertura do chamado", "Operação", "Valores já conhecidos",
                                 "Sem negociação financeira"),
+        TITULOS_FINANCEIRO[4]: ("chamado L1 de atendimento", "OS criada",
+                                "despesa de logística", "chamado L1 de reversa", "Entregar reversas",
+                                "custo da reversa", "FIM"),
     }
     for titulo, trechos in conteudo.items():
         mermaid = diagramas[titulo]["mermaid"]
@@ -552,7 +569,7 @@ def test_financeiro_nasce_com_a_visao_geral_e_um_diagrama_por_cenario(client):
     finally:
         db.close()
     de_novo = _diagramas_financeiro(client)
-    assert len([t for t in TITULOS_FINANCEIRO if t in de_novo]) == 4
+    assert len([t for t in TITULOS_FINANCEIRO if t in de_novo]) == 5
     assert de_novo[TITULOS_FINANCEIRO[1]]["descricao"] == "editado pelo time"
     # o Projetos (aba de fluxo do Dispatcher) só ganha o fluxo da campanha
     assert sorted(d["titulo"] for d in client.get("/api/diagramas", params={"fluxo": "projetos"}).json()) \
@@ -580,7 +597,7 @@ def test_diagramas_dos_cenarios_entram_mesmo_com_outro_desenho_no_financeiro():
         semeado.descricao, semeado.seeded = "editado", False    # editar pela tela zera o seeded
         db.commit()
         assert seed_data.seed_diagrams(db) == 0
-        assert db.query(models.FlowDiagram).filter_by(fluxo="financeiro").count() == 5
+        assert db.query(models.FlowDiagram).filter_by(fluxo="financeiro").count() == 6
         assert db.query(models.FlowDiagram).filter_by(titulo=TITULOS_FINANCEIRO[0]).one().descricao == "editado"
     finally:
         db.close()
@@ -723,7 +740,7 @@ def test_modelo_inicial_nao_editado_acompanha_o_seed_e_o_editado_fica():
         seed_data.seed_diagrams(db)                      # ninguém editou: volta pra versão do seed
         db.refresh(d)
         assert d.mermaid == atual and d.seeded is True
-        assert db.query(models.FlowDiagram).filter_by(fluxo="financeiro").count() == 4
+        assert db.query(models.FlowDiagram).filter_by(fluxo="financeiro").count() == 5
 
         d.mermaid, d.seeded = "flowchart TD\n    n1[Do time] --> n2[x]", False       # o time editou
         db.commit()

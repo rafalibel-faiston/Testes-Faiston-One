@@ -702,6 +702,36 @@ FINANCEIRO_CLT = """flowchart TD
     classDef notifTec fill:#e8f0ff,stroke:#0054ec,stroke-width:1.5px,color:#0b2e75;
 """
 
+# Financeiro — sigla L1: chamado só de valor logístico. Dois fluxos no mesmo desenho, como
+# o time rabiscou no quadro: Atendimento (chamado → OS criada → despesa de logística, o
+# bloco que o time chamou de Expedição) e Reversa (chamado → entregar reversas → custo →
+# fim). Cada fluxo é um grupo (subgraph) com a própria direção, lado a lado (o Mermaid
+# desenha o 1º grupo declarado à direita, por isso a Reversa vem primeiro no texto). Só o que foi
+# desenhado: nada de etapa, aprovação ou prazo inventado.
+FINANCEIRO_LOGISTICA_L1 = """flowchart TD
+    subgraph g2["Reversa"]
+    direction TB
+      n4("Tiflux · chamado L1 de reversa")
+      n5["Entregar reversas"]
+      n6("Financeiro · custo da reversa")
+      n7["FIM"]
+    end
+    subgraph g1["Atendimento · Expedição"]
+    direction TB
+      n1("Tiflux · chamado L1 de atendimento")
+      n2["OS criada"]
+      n3("Financeiro · despesa de logística")
+    end
+    n1 --> n2
+    n2 --> n3
+    n4 --> n5
+    n5 --> n6
+    n6 --> n7
+    class n1,n3,n4,n6 botao;
+    classDef botao fill:#e0f2fe,stroke:#0284c7,stroke-width:1.5px,color:#075985;
+    classDef notifTec fill:#e8f0ff,stroke:#0054ec,stroke-width:1.5px,color:#0b2e75;
+"""
+
 # Projetos — campanha de projetos novos, do cadastro do projeto até o técnico atribuído.
 # Junta o "Fluxo Campanha Projetos Novos v2" que o time desenhou na tela (projeto →
 # campanha → cronograma padrão de localidades → upload/retroalimentação → cruzamento com
@@ -864,6 +894,14 @@ SEED_DIAGRAMS = [
         descricao="A sigla CLT é criada no Tiflux na abertura do chamado; os valores já são "
                   "conhecidos e não há negociação no acionamento.",
         mermaid=FINANCEIRO_CLT,
+    ),
+    dict(
+        fluxo="financeiro", kind="ideal", ordem=4,
+        titulo="Cenário 4 — Logística (L1)",
+        descricao="L1 é o chamado só de valor logístico. Dois fluxos no mesmo desenho: no "
+                  "atendimento (expedição) o chamado gera a OS e a despesa de logística; na "
+                  "reversa o chamado entrega as reversas, gera o custo e termina.",
+        mermaid=FINANCEIRO_LOGISTICA_L1,
     ),
     dict(
         fluxo="projetos", kind="ideal", ordem=0, por_titulo=True,
