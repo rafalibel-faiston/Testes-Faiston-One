@@ -499,23 +499,28 @@ def _diagramas_financeiro(client):
 
 
 def test_financeiro_tem_o_diagrama_do_l1_com_os_dois_fluxos(client):
-    """L1 = chamado só de valor logístico: Atendimento (chamado → OS criada → despesa de
-    logística) e Reversa (chamado → atrelar reversas → custo → fim) no MESMO diagrama, no
-    estilo do v4 do Projetos (ambiente em cada etapa, pílulas de Início e Fim)."""
+    """L1 = chamado só de valor logístico. Atendimento (OS → fluxo normal → despesas adicionais
+    → Sim soma R$ 70,00 / Não soma nada → financeiro normal) e Reversa logística (ticket filho
+    no Gestão de Ativos → tela nova → chamado L1 atrelado ao filho e a um técnico → aprovação da
+    operação e do técnico → financeiro do técnico) no MESMO diagrama, no estilo do v4."""
     import re
     d = _diagramas_financeiro(client)["Cenário 4 — Logística (L1)"]
     m = d["mermaid"]
     assert d["kind"] == "ideal"
-    for trecho in ('n1["Atendimento · Expedição"]', 'n5["Reversa"]', "OS criada", "Despesa · logística",
-                   "Atrelar reversas", "Custo", 'n9["FIM"]'):
-        assert trecho in m
+    for trecho in ('n1["Atendimento · Expedição"]', 'n9["Reversa logística"]', "Criar OS",
+                   "Despesas adicionais", '-->|Sim| n6["Adiciona + R$ 70,00"]',
+                   '-->|Não| n7["Não adiciona mais nada"]', "Segue o fluxo financeiro normal",
+                   "Ticket filho no Gestão de Ativos", "Nova tela de Financeiro para Logística",
+                   "Atrela o L1 ao ticket filho", "técnico do chamado filho",
+                   "aprovação da operação", "aprovação do técnico",
+                   "entra no financeiro do técnico", 'n20["FIM"]'):
+        assert trecho in m, trecho
     # sem moldura de grupo e sem cor fixa: a aparência vem do catálogo de ambientes
     assert "subgraph" not in m and "classDef" not in m
-    assert re.search(r"^\s*class n2,n6 amb_tiflux;", m, re.M)
-    assert re.search(r"^\s*class n3,n4,n7,n8 amb_faiston_one;", m, re.M)
-    # dois fluxos separados: nenhuma aresta sai do atendimento (n1..n4) pra reversa (n5..n9)
+    assert re.search(r"^\s*class [\w,]+ amb_faiston_one;", m, re.M)
+    # dois fluxos separados: nenhuma aresta liga o atendimento (n1..n8) à reversa (n9..n20)
     arestas = re.findall(r"\b(n\d+)\b[^\n]*-->[^\n]*?\b(n\d+)\b", m)
-    lado = lambda n: int(n[1:]) <= 4
+    lado = lambda n: int(n[1:]) <= 8
     assert arestas and all(lado(a) == lado(b) for a, b in arestas)
 
 
@@ -542,8 +547,9 @@ def test_financeiro_nasce_com_a_visao_geral_e_um_diagrama_por_cenario(client):
                                 "Filho nunca vê o valor"),
         TITULOS_FINANCEIRO[3]: ("sigla CLT na abertura do chamado", "Operação", "Valores já conhecidos",
                                 "Sem negociação financeira"),
-        TITULOS_FINANCEIRO[4]: ("Atendimento · Expedição", "Chamado L1", "OS criada",
-                                "Despesa · logística", "Reversa", "Atrelar reversas", "Custo", "FIM"),
+        TITULOS_FINANCEIRO[4]: ("Atendimento · Expedição", "Criar OS", "Despesas adicionais",
+                                "R$ 70,00", "Reversa logística", "Ticket filho", "chamado logístico · L1",
+                                "financeiro do técnico", "FIM"),
     }
     for titulo, trechos in conteudo.items():
         mermaid = diagramas[titulo]["mermaid"]

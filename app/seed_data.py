@@ -703,22 +703,38 @@ FINANCEIRO_CLT = """flowchart TD
 """
 
 # Financeiro — sigla L1: chamado só de valor logístico. Dois fluxos no mesmo desenho, como
-# o time rabiscou no quadro: Atendimento (chamado → OS criada → despesa de logística, o
-# bloco que o time chamou de Expedição) e Reversa (chamado → atrelar reversas → custo →
-# fim). Mesmo estilo do v4 do Projetos: cada etapa marca ONDE acontece (amb_<slug>), o
-# nome de cada fluxo é a pílula de Início e o FIM é a pílula de fim. Os dois fluxos não se
-# ligam e saem lado a lado, na ordem do quadro: Atendimento à esquerda, Reversa à direita.
-# Só o que foi desenhado: nada de etapa, aprovação ou prazo inventado.
+# o time descreveu. Atendimento: a OS segue o fluxo normal e, nas despesas adicionais, entra
+# uma opção nova de Sim ou Não (Sim soma R$ 70,00; Não, nada) antes do financeiro normal.
+# Reversa logística: o ticket filho do Gestão de Ativos segue o fluxo normal e, numa tela
+# nova de Financeiro para Logística, abre o chamado logístico L1, atrelado ao ticket filho e
+# a um técnico (de preferência o do filho); o L1 passa pela aprovação da operação e do
+# técnico e entra no financeiro do técnico. Mesmo estilo do v4 do Projetos: cada etapa marca
+# ONDE acontece (amb_<slug>), o nome de cada fluxo é a pílula de Início e o FIM a de fim.
+# Os dois fluxos não se ligam e saem lado a lado: Atendimento à esquerda, Reversa à direita.
+# Só o que foi descrito: nada de etapa, aprovação ou prazo inventado.
 FINANCEIRO_LOGISTICA_L1 = """flowchart TD
-    n1["Atendimento · Expedição"] --> n2["Chamado L1"]
-    n2 --> n3["OS criada"]
-    n3 --> n4["Despesa · logística"]
-    n5["Reversa"] --> n6["Chamado L1"]
-    n6 --> n7["Atrelar reversas"]
-    n7 --> n8["Custo"]
-    n8 --> n9["FIM"]
-    class n2,n6 amb_tiflux;
-    class n3,n4,n7,n8 amb_faiston_one;
+    n1["Atendimento · Expedição"] --> n2["Criar OS"]
+    n2 --> n3["Fluxo de atendimento normal"]
+    n3 --> n4["Despesas adicionais"]
+    n4 --> n5{"Nova opção · adicional de logística?"}
+    n5 -->|Sim| n6["Adiciona + R$ 70,00"]
+    n5 -->|Não| n7["Não adiciona mais nada"]
+    n6 --> n8["Segue o fluxo financeiro normal · despesas adicionais e os outros valores"]
+    n7 --> n8
+    n9["Reversa logística"] --> n10["Ticket filho no Gestão de Ativos"]
+    n10 --> n11["Segue o fluxo normal"]
+    n11 --> n12["Nova tela de Financeiro para Logística"]
+    n12 --> n13["Abre um chamado logístico · L1"]
+    n13 --> n14["Atrela o L1 ao ticket filho"]
+    n14 --> n15["Atrela a um técnico · se possível, já traz o técnico do chamado filho"]
+    n15 --> n16["Chamado logístico L1 aberto"]
+    n16 --> n17["Fluxo de aprovação da operação"]
+    n17 --> n18["Fluxo de aprovação do técnico"]
+    n18 --> n19["Chamado L1 entra no financeiro do técnico"]
+    n19 --> n20["FIM"]
+    class n2,n3,n4,n6,n7,n8,n10,n11,n12,n13,n14,n15,n17,n19 amb_faiston_one;
+    class n16 amb_tiflux;
+    class n18 amb_app_tecnico;
 """
 
 # Projetos — campanha de projetos novos, do cadastro do projeto até o técnico atribuído.
@@ -887,9 +903,13 @@ SEED_DIAGRAMS = [
     dict(
         fluxo="financeiro", kind="ideal", ordem=4,
         titulo="Cenário 4 — Logística (L1)",
-        descricao="L1 é o chamado só de valor logístico. Dois fluxos no mesmo desenho: no "
-                  "atendimento (expedição) o chamado gera a OS e a despesa de logística; na "
-                  "reversa o chamado atrela as reversas, gera o custo e termina.",
+        descricao="L1 é o chamado só de valor logístico. No atendimento, as despesas adicionais "
+                  "ganham uma opção nova de Sim ou Não: Sim soma R$ 70,00; Não, nada é somado, e "
+                  "segue o financeiro normal. Na reversa logística, o ticket filho do Gestão de "
+                  "Ativos segue o fluxo normal e, numa tela nova de Financeiro para Logística, abre "
+                  "o chamado L1, atrelado ao ticket filho e a um técnico (de preferência o do "
+                  "filho). O L1 passa pela aprovação da operação e do técnico e entra no "
+                  "financeiro do técnico.",
         mermaid=FINANCEIRO_LOGISTICA_L1,
     ),
     dict(
