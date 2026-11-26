@@ -500,16 +500,23 @@ def _diagramas_financeiro(client):
 
 def test_financeiro_tem_o_diagrama_do_l1_com_os_dois_fluxos(client):
     """L1 = chamado só de valor logístico: Atendimento (chamado → OS criada → despesa de
-    logística) e Reversa (chamado → entregar reversas → custo → fim) no MESMO diagrama."""
+    logística) e Reversa (chamado → atrelar reversas → custo → fim) no MESMO diagrama, no
+    estilo do v4 do Projetos (ambiente em cada etapa, pílulas de Início e Fim)."""
+    import re
     d = _diagramas_financeiro(client)["Cenário 4 — Logística (L1)"]
     m = d["mermaid"]
     assert d["kind"] == "ideal"
-    assert m.count("subgraph ") == 2
-    for trecho in ("Atendimento · Expedição", "Reversa", "OS criada", "despesa de logística",
-                   "Entregar reversas", "custo da reversa", "FIM"):
+    for trecho in ('n1["Atendimento · Expedição"]', 'n5["Reversa"]', "OS criada", "Despesa · logística",
+                   "Atrelar reversas", "Custo", 'n9["FIM"]'):
         assert trecho in m
-    # dois fluxos separados: nenhuma aresta liga um ao outro
-    assert "n3 --> n4" not in m and "n2 --> n5" not in m
+    # sem moldura de grupo e sem cor fixa: a aparência vem do catálogo de ambientes
+    assert "subgraph" not in m and "classDef" not in m
+    assert re.search(r"^\s*class n2,n6 amb_tiflux;", m, re.M)
+    assert re.search(r"^\s*class n3,n4,n7,n8 amb_faiston_one;", m, re.M)
+    # dois fluxos separados: nenhuma aresta sai do atendimento (n1..n4) pra reversa (n5..n9)
+    arestas = re.findall(r"\b(n\d+)\b[^\n]*-->[^\n]*?\b(n\d+)\b", m)
+    lado = lambda n: int(n[1:]) <= 4
+    assert arestas and all(lado(a) == lado(b) for a, b in arestas)
 
 
 def test_financeiro_nasce_com_a_visao_geral_e_um_diagrama_por_cenario(client):
@@ -535,9 +542,8 @@ def test_financeiro_nasce_com_a_visao_geral_e_um_diagrama_por_cenario(client):
                                 "Filho nunca vê o valor"),
         TITULOS_FINANCEIRO[3]: ("sigla CLT na abertura do chamado", "Operação", "Valores já conhecidos",
                                 "Sem negociação financeira"),
-        TITULOS_FINANCEIRO[4]: ("chamado L1 de atendimento", "OS criada",
-                                "despesa de logística", "chamado L1 de reversa", "Entregar reversas",
-                                "custo da reversa", "FIM"),
+        TITULOS_FINANCEIRO[4]: ("Atendimento · Expedição", "Chamado L1", "OS criada",
+                                "Despesa · logística", "Reversa", "Atrelar reversas", "Custo", "FIM"),
     }
     for titulo, trechos in conteudo.items():
         mermaid = diagramas[titulo]["mermaid"]
@@ -551,8 +557,9 @@ def test_financeiro_nasce_com_a_visao_geral_e_um_diagrama_por_cenario(client):
         rotulos = re.findall(r'"([^"]+)"', mermaid)
         assert rotulos and max(len(r) for r in rotulos) <= 80, titulo
         # as cores dos tipos de card usados estão definidas (senão o botão/notificação fica sem cor)
+        # (os ambientes amb_<slug> não: a cor deles vem do catálogo de ambientes da tela)
         for classe in re.findall(r'^\s*class [\w,]+ (\w+);', mermaid, re.M):
-            assert f"classDef {classe} " in mermaid, (titulo, classe)
+            assert classe.startswith("amb_") or f"classDef {classe} " in mermaid, (titulo, classe)
 
     # usa os outros tipos de card do editor, não só caixas: decisão, botão e notificação
     todos = "\n".join(diagramas[t]["mermaid"] for t in TITULOS_FINANCEIRO)
