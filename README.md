@@ -139,6 +139,7 @@ app/
   models.py            # TestCase, Observation (+ ObservationRevision, a trilha), Screenshot
   schemas.py            # Pydantic
   seed_data.py           # os 51 casos de teste (fonte: dashboard LP 02/07) + migração de observações antigas
+  seed_financeiro.py      # testes do Módulo Financeiro (retorno do Financeiro, 26/11/2026) e os ajustes pedidos
   routers/cases.py        # API: listar/atualizar casos, observações, upload/download/remover print, resumo
   modulos.py                # catálogo de módulos do backlog de ajustes (uma entrada = uma aba)
   routers/ativos.py        # API: ajustes por módulo (Gestão de Ativos, pendências da LPD...) e o catálogo
@@ -547,6 +548,37 @@ True` se o processo ainda precisa ser desenhado na aba, ou `dispatcher_fluxo` se
 módulo mora numa aba de fluxo do Dispatcher em vez de ter aba própria). A ordem
 da lista é a ordem das abas. Não precisa de migração, tela nem rota nova — a aba,
 o select do modal, a pauta (`/relatorio`), o export e o MCP já enxergam o módulo.
+
+### Testes do Módulo Financeiro (sandbox)
+
+O Financeiro também tem **testes no mesmo padrão dos Fluxos A/B/C**: no Dispatcher, a aba de
+fluxo **Financeiro** (só a visão *Testes*) lista os casos `FIN-01` a `FIN-17` — chamado,
+validação técnica e na operação, observações com autor, prints, Excel e pauta. Os casos são
+`TestCase` com `fluxo = "financeiro"`, agrupados pelo que o teste valida (valor do serviço,
+despesas, divergência/recusa/ajuste, repasse e tipo de técnico, fechamento/NF/pagamento).
+O desenho do processo e as pendências do Financeiro continuam na aba do módulo **Financeiro**.
+
+O que entrou veio do **retorno do time do Financeiro em 26/11/2026** (`app/seed_financeiro.py`):
+
+- **Resultado já gravado, na validação na operação** — quem testou foi o Financeiro, então
+  `status_operacao`, `chamado_operacao` e `testado_por_operacao` vêm preenchidos e a validação
+  técnica fica em aberto (o consolidado de um teste aprovado pelo Financeiro é *Pendente na
+  técnica*, nunca "Aprovado" de vez).
+- **OK**: FIN-01 (234301), FIN-02 (234303), FIN-03 (234304), FIN-08 (234310) — aprovados.
+- **OK com ajuste ou dúvida**: FIN-09 (234305), FIN-10 (234306), FIN-11 (234308) e FIN-07
+  (KM estimado) — aprovados, com a observação do Financeiro (marcada em vermelho).
+- **Em andamento / aguardando**: hora adicional > 3h, cálculo do KM (GPS), repasse do Luis
+  (234307, esperando o PAI), sigla T1 e o fechamento do mês (irreversível), NF, pagamento e
+  notificações — ficam *Não testado* com a observação do porquê.
+- **Bloqueado**: FIN-13 (técnico CLT não gera lançamento) — não há perfil CLT no sandbox.
+- **Ajustes e dúvidas** viram 8 itens do backlog do módulo Financeiro (v1, responsável LPD):
+  tela de ajuste/aprovação mais visual e cronológica, apagar as opções "sem tarifa" sem valor,
+  fechar a tela depois de aprovar, tirar hora extra/KM/alimentação dos Custos adicionais,
+  comprovante obrigatório no estacionamento, alinhar o campo de divergência, esclarecer o KM
+  estimado e criar o perfil CLT no sandbox.
+
+Os dois seeds só inserem (por código e por título): editar, reprovar, apagar ou renumerar na
+tela não é desfeito num redeploy.
 
 ### Prints no ajuste
 

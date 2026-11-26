@@ -10,6 +10,7 @@ from openpyxl.utils import get_column_letter
 from sqlalchemy.orm import Session
 
 from .. import models, niveis
+from ..modulos import rotulo_fluxo
 from ..database import get_db
 
 router = APIRouter(tags=["export"])
@@ -73,11 +74,11 @@ def export_excel(fluxo: str = Query("C"), db: Session = Depends(get_db)):
 
     wb = Workbook()
     ws = wb.active
-    ws.title = f"Fluxo {fluxo}"[:31]
+    ws.title = rotulo_fluxo(fluxo)[:31]
 
     today = datetime.now().strftime("%d/%m/%Y")
     ws.merge_cells("A1:E1")
-    ws["A1"] = f"STATUS DETALHADO DO FLUXO {fluxo} — Console de Teste (Faiston) · {today}"
+    ws["A1"] = f"STATUS DETALHADO DO {rotulo_fluxo(fluxo).upper()} — Console de Teste (Faiston) · {today}"
     ws["A1"].font = Font(bold=True, size=13)
 
     ws.append([])
@@ -131,7 +132,7 @@ def export_excel(fluxo: str = Query("C"), db: Session = Depends(get_db)):
     wb.save(buf)
     buf.seek(0)
 
-    filename = f"Fluxo{fluxo}_status_{datetime.now().strftime('%Y-%m-%d')}.xlsx"
+    filename = f"{rotulo_fluxo(fluxo).replace(' ', '')}_status_{datetime.now().strftime('%Y-%m-%d')}.xlsx"
     return StreamingResponse(
         buf,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

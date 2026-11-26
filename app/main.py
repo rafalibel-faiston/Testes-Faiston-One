@@ -15,7 +15,7 @@ from .routers import export_completo as export_completo_router
 from .routers import diagrams as diagrams_router
 from .routers import activity as activity_router
 from .routers import situacoes as situacoes_router
-from . import seed_data
+from . import seed_data, seed_financeiro
 from .routers import agenda as agenda_router
 from .routers import todo as todo_router
 from .routers import ativos as ativos_router
@@ -59,6 +59,8 @@ try:
     seed_data.migrar_fluxo_a_para_situacoes(_db)   # antes do seed das pendências: o Fluxo A não é mais módulo
     seed_data.migrar_modulos_aposentados(_db)   # antes do seed: ele grava no módulo novo
     seed_data.seed_pendencias_lpd(_db)
+    seed_financeiro.seed_testes_financeiro(_db)    # retorno dos testes do Financeiro (26/11/2026)
+    seed_financeiro.seed_ajustes_financeiro(_db)
     seed_data.backfill_tecnico_tokens(_db)
     # repasse que ficou sem o direto (direto importado depois dele)
     tecnicos_router.religar_repasses(_db)

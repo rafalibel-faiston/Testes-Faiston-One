@@ -114,6 +114,7 @@ def test_observacao_sabe_de_qual_teste_veio(client, caso):
 
 def test_resumo_separa_o_consolidado_de_cada_nivel(client, caso):
     code = caso["code"]
+    antes = client.get("/api/summary").json()
     client.patch(f"/api/cases/{code}", json={"status": "Aprovado"})
     resumo = client.get("/api/summary").json()
 
@@ -123,7 +124,12 @@ def test_resumo_separa_o_consolidado_de_cada_nivel(client, caso):
     assert resumo["counts_interno"]["Aprovado"] >= 1
     assert resumo["counts_operacao"]["Não testado"] >= 1
     assert resumo["total"] == sum(resumo["counts"].values())
-    assert resumo["pct_executado_operacao"] <= resumo["pct_executado_interno"]
+    # aprovar só na técnica mexe só na leitura técnica: a da operação fica como estava
+    # (o % executado de cada nível não se compara no banco todo — há fluxos testados primeiro
+    # pela operação, como o Financeiro)
+    assert resumo["counts_interno"]["Aprovado"] == antes["counts_interno"]["Aprovado"] + 1
+    assert resumo["counts_operacao"] == antes["counts_operacao"]
+    assert resumo["pct_executado_operacao"] == antes["pct_executado_operacao"]
 
 
 def test_exportacao_mostra_os_dois_niveis_e_o_consolidado(client, caso):

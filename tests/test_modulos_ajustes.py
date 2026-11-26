@@ -120,7 +120,9 @@ def test_seed_das_pendencias_lpd_em_banco_limpo_e_idempotente():
 
 
 def test_pendencias_lpd_conteudo_conforme_a_lista(client):
-    por_titulo = {a["titulo"]: a for a in _ajustes(client, versao="v1")}
+    # só as pendências da LPD: o retorno dos testes do Financeiro também mora na v1 do módulo
+    por_titulo = {a["titulo"]: a for a in _ajustes(client, versao="v1")
+                  if a["autor"] == "Pendências LPD"}
     assert len(por_titulo) == 8
     # os 7 itens da finalização do Fluxo A moraram aqui antes; agora são situações do Fluxo A
     assert not [t for t in por_titulo if "chamado" in t.lower() and "reaparece" in t.lower()]

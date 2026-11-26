@@ -850,8 +850,10 @@
   let currentFlow = "C";
   function caseFlow(c) { return c.fluxo || "C"; }
   // "Projetos" também é uma aba de fluxo do Dispatcher (sem testes nem situações: só o
-  // desenho do processo e as pendências); os outros são "Fluxo A/B/C"
-  const flowLabel = (flow) => (flow === "projetos" ? "Projetos" : "Fluxo " + flow);
+  // desenho do processo e as pendências) e o "Financeiro" só tem a visão de Testes (o
+  // desenho e as pendências dele ficam na aba do módulo Financeiro); os outros são "Fluxo A/B/C"
+  const FLOW_NOMES = { projetos: "Projetos", financeiro: "Financeiro" };
+  const flowLabel = (flow) => FLOW_NOMES[flow] || "Fluxo " + flow;
 
   function setFlow(flow) {
     currentFlow = flow;
@@ -2388,9 +2390,12 @@
   // Quais visões cada aba de fluxo tem: o Projetos só desenha processo e acompanha
   // pendências; o Fluxo A ganha as pendências da finalização; B e C ficam como eram.
   function visoesDoFluxo(flow) {
+    if (flow === "financeiro") return ["testes"];
     const base = flow === "projetos" ? ["fluxos"] : ["testes", "fluxos", "situacoes"];
     return moduloDoFluxo(flow) ? [...base, "pendencias"] : base;
   }
+  // a visão em que cada aba de fluxo abre quando a que estava aberta não existe nela
+  const visaoPadraoDoFluxo = (flow) => (flow === "projetos" ? "pendencias" : flow === "financeiro" ? "testes" : "situacoes");
   function mostraAbasDeVisao() {
     const validas = visoesDoFluxo(currentFlow);
     $$(".view-tab").forEach((t) => { t.hidden = !validas.includes(t.dataset.view); });
@@ -2399,12 +2404,12 @@
   function ajustaVisoesDoFluxo() {
     const validas = mostraAbasDeVisao();
     if (validas.includes(currentView)) switchView(currentView);   // refaz a visão pro fluxo novo
-    else switchView(currentFlow === "projetos" ? "pendencias" : "situacoes");
+    else switchView(visaoPadraoDoFluxo(currentFlow));
     atualizaContadorAba();
   }
 
   function onFlowChangedForDiagrams() {
-    $("#diagrams-title").textContent = currentFlow === "projetos" ? "Fluxos do Projetos" : "Fluxos do Fluxo " + currentFlow;
+    $("#diagrams-title").textContent = FLOW_NOMES[currentFlow] ? "Fluxos do " + FLOW_NOMES[currentFlow] : "Fluxos do Fluxo " + currentFlow;
     $("#diagrams-empty-badge").textContent = flowLabel(currentFlow);
     if (currentView === "fluxos") renderDiagrams();
   }

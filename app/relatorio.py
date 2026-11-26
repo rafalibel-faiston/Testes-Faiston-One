@@ -15,7 +15,7 @@ import html
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
-from .modulos import MODULOS, label as modulo_label, norm_modulo
+from .modulos import MODULOS, label as modulo_label, norm_modulo, rotulo_fluxo
 
 # Status de caso de teste que contam como resolvido — o resto entra na pauta.
 # Leia-se sempre o status CONSOLIDADO (`status_geral`): um caso que passou só
@@ -319,7 +319,7 @@ def secao_reprovados(casos: list, situacoes: list, multi_fluxo: bool = False) ->
     for i in itens:
         etiquetas = badge(i["status"], STATUS_BADGE.get(i["status"], "b-neutral"))
         if multi_fluxo and i["fluxo"]:
-            etiquetas += " " + badge(f'Fluxo {i["fluxo"]}', "b-neutral")
+            etiquetas += " " + badge(rotulo_fluxo(i["fluxo"]), "b-neutral")
         if i["prioridade"]:
             etiquetas += " " + badge(i["prioridade"], PRIORIDADE_BADGE.get(i["prioridade"], "b-neutral"))
         if i["frente"]:
@@ -397,7 +397,7 @@ def secao_situacoes(situacoes: list, multi_fluxo: bool = False) -> str:
         blocos += f"""
         <div class="card hover">
           <div class="card-head"><h3>{e(s.get("code"))} · {e(s.get("titulo"))}</h3>
-            <span class="spacer">{badge(f'Fluxo {s.get("fluxo")}', "b-neutral") + " " if multi_fluxo and s.get("fluxo") else ""}{badge(f"{ok}/{total} estágios ok", "b-alert" if problemas else "b-neutral")}</span></div>
+            <span class="spacer">{badge(rotulo_fluxo(s.get("fluxo")), "b-neutral") + " " if multi_fluxo and s.get("fluxo") else ""}{badge(f"{ok}/{total} estágios ok", "b-alert" if problemas else "b-neutral")}</span></div>
           <p class="muted" style="font-size:13.5px;margin:10px 0">{e(s.get("descricao"))}</p>
           {'<div class="label-sec">Próximos da fila</div>' if linhas else ""}
           <ul class="list">{linhas}</ul>{rodape}

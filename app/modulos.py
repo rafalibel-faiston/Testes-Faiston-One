@@ -72,6 +72,16 @@ _POR_KEY = {m["key"]: m for m in MODULOS}
 ALIASES = {"dashboard": "plataforma"}
 
 
+# fluxos de teste que não se chamam "Fluxo X": o rótulo que aparece na pauta, no Excel e na tela
+ROTULOS_FLUXO = {"projetos": "Projetos", "financeiro": "Financeiro"}
+
+
+def rotulo_fluxo(fluxo: Optional[str]) -> str:
+    """"Fluxo C" pros fluxos A/B/C; o nome próprio pros demais (Financeiro, Projetos)."""
+    chave = str(fluxo or "").strip()
+    return ROTULOS_FLUXO.get(chave.lower()) or f"Fluxo {chave}"
+
+
 def norm_modulo(valor: Optional[str]) -> str:
     """Devolve a chave de um módulo do catálogo. Nunca levanta: vazio, None ou
     valor desconhecido caem em `ativos` (o módulo original do backlog). Chave de um
