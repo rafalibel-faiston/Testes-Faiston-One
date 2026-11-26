@@ -810,6 +810,8 @@ class AjusteModuloOut(BaseModel):
     processo: bool = False
     # o módulo mora dentro do Dispatcher (visão "Pendências" dessa aba de fluxo), sem aba própria
     dispatcher_fluxo: Optional[str] = None
+    # o módulo tem casos de teste (TestCase.fluxo = essa chave): a aba ganha a seção "Testes"
+    testes_fluxo: Optional[str] = None
 
 
 class AtivoAjustePrintOut(BaseModel):

@@ -12,6 +12,8 @@ Campos opcionais:
 - `processo: True` — o processo ainda não está desenhado: a aba ganha, acima da lista
   de pendências, o editor de diagramas (os mesmos dos fluxos do Dispatcher, guardados
   com `fluxo` = a `key` do módulo).
+- `testes_fluxo` — o módulo também tem casos de teste (no padrão dos Fluxos A/B/C): a aba ganha
+  a seção **Testes**, com os casos cujo `fluxo` é essa chave, ao lado de **Pendências e processo**.
 - `dispatcher_fluxo` — o módulo não tem aba própria na barra: ele mora dentro do
   Dispatcher, na visão "Pendências" da aba de fluxo indicada ("projetos"...).
 
@@ -43,12 +45,13 @@ MODULOS = [
     {
         "key": "financeiro",
         "label": "Financeiro",
-        "titulo": "Módulo Financeiro — pendências",
+        "titulo": "Módulo Financeiro — testes e pendências",
         "descricao": "Acompanhamento da entrega do Módulo Financeiro do Dispatcher pela LPD. "
                      "O processo ainda não está desenhado: o desenho fica no editor de diagramas "
                      "e as dúvidas e decisões em aberto na lista de pendências.",
         "versao_padrao": "v1",
         "processo": True,
+        "testes_fluxo": "financeiro",
     },
     {
         "key": "projetos",
@@ -65,6 +68,7 @@ MODULOS = [
 for _m in MODULOS:
     _m.setdefault("processo", False)
     _m.setdefault("dispatcher_fluxo", None)
+    _m.setdefault("testes_fluxo", None)
 
 _POR_KEY = {m["key"]: m for m in MODULOS}
 

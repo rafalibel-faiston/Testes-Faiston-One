@@ -1139,7 +1139,7 @@ footer { max-width:1160px; margin:10px auto 0; padding:0 24px; color:var(--text-
   display:inline-flex; gap:4px; padding:4px;
   background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow-1);
 }
-.view-tab {
+.view-tab, .secao-tab {
   display:inline-flex; align-items:center; gap:8px; cursor:pointer;
   border:none; background:transparent; color:var(--text-2);
   border-radius:9px; padding:9px 16px; font-size:13px; font-weight:600; font-family:'Roboto',sans-serif;
@@ -1152,6 +1152,15 @@ footer { max-width:1160px; margin:10px auto 0; padding:0 24px; color:var(--text-
 .view-tab:hover { color:var(--text); background:var(--surface-2); }
 .view-tab.active { color:#fff; background:var(--grad-primary); box-shadow:0 6px 16px -8px rgba(0,84,236,.5); }
 .view-tab.active svg { color:#fff; }
+.secao-tab[hidden] { display:none; }
+.secao-tab .module-tab-count { margin-left:2px; }
+.secao-tab.active .module-tab-count { background:rgba(255,255,255,.24); color:#fff; }
+.secao-tab svg { color:var(--text-3); transition:color .15s var(--ease); }
+.secao-tab:hover { color:var(--text); background:var(--surface-2); }
+.secao-tab.active { color:#fff; background:var(--grad-primary); box-shadow:0 6px 16px -8px rgba(0,84,236,.5); }
+.secao-tab.active svg { color:#fff; }
+.modulo-secoes { margin:18px 0 14px; }
+#modulo-testes-slot[hidden], #ajustes-corpo[hidden] { display:none; }
 #view-fluxos[hidden], #view-testes[hidden] { display:none; }
 
 /* ---------- diagramas (aba Fluxos) ---------- */

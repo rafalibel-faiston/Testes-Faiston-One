@@ -122,10 +122,6 @@
       <span class="flow-tab-name">Projetos</span>
       <span class="flow-tab-sub">processo a desenhar</span>
     </button>
-    <button type="button" class="flow-tab" data-flow="financeiro" aria-selected="false">
-      <span class="flow-tab-name">Financeiro</span>
-      <span class="flow-tab-sub">testes no sandbox · em andamento</span>
-    </button>
   </nav>
 
   <div class="view-switch-row">
@@ -382,6 +378,20 @@
       </div>
     </section>
 
+    <!-- só nos módulos com casos de teste (catálogo: testes_fluxo): alterna entre os testes
+         e o resto da aba (processo + pendências) -->
+    <div class="view-switch modulo-secoes" id="modulo-secoes" role="tablist" aria-label="Seções do módulo" hidden>
+      <button type="button" class="secao-tab active" data-secao="testes" role="tab" aria-selected="true">
+        Testes
+      </button>
+      <button type="button" class="secao-tab" data-secao="pendencias" role="tab" aria-selected="false">
+        Pendências e processo
+      </button>
+    </div>
+    <!-- os casos de teste do módulo: o painel de testes do Dispatcher é montado aqui por dentro -->
+    <div id="modulo-testes-slot" hidden></div>
+
+    <div id="ajustes-corpo">
     <!-- só nos módulos com processo a desenhar (catálogo: processo=true): o mesmo editor
          de diagramas dos fluxos do Dispatcher, guardado com fluxo = a chave do módulo -->
     <section class="ajustes-processo" id="ajustes-processo" hidden>
@@ -436,6 +446,7 @@
         Cadastrar o primeiro
       </button>
     </div>
+    </div><!-- /ajustes-corpo -->
   </div>
 
   <div id="module-agenda" hidden>

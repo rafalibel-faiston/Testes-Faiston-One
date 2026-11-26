@@ -152,3 +152,12 @@ def test_casos_do_financeiro_nao_aparecem_nos_outros_fluxos(client):
     for fluxo in ("A", "B", "C"):
         codigos = [c["code"] for c in client.get("/api/cases").json() if c["fluxo"] == fluxo]
         assert not any(code.startswith("FIN-") for code in codigos)
+
+
+def test_catalogo_diz_que_o_financeiro_tem_testes_e_os_outros_modulos_nao(client):
+    cat = {m["key"]: m for m in client.get("/api/ativos/modulos").json()}
+    assert cat["financeiro"]["testes_fluxo"] == "financeiro"
+    assert all(cat[k]["testes_fluxo"] is None for k in cat if k != "financeiro")
+    # a aba é a que já existia: o Financeiro continua com aba própria na barra de módulos
+    assert cat["financeiro"]["dispatcher_fluxo"] is None
+    assert cat["financeiro"]["processo"] is True

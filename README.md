@@ -543,7 +543,7 @@ ao lado do fluxo. Os diagramas do seed que o time exclui ficam registrados em
 `diagramas_seed_removidos` e não voltam a cada subida do app.
 
 **Como acrescentar um módulo:** uma entrada na lista `MODULOS` de
-`app/modulos.py` (`key`, `label`, `titulo`, `descricao`, `versao_padrao` e, opcionais, `processo:
+`app/modulos.py` (`key`, `label`, `titulo`, `descricao`, `versao_padrao` e, opcionais, `testes_fluxo` se o módulo tem casos de teste, `processo:
 True` se o processo ainda precisa ser desenhado na aba, ou `dispatcher_fluxo` se o
 módulo mora numa aba de fluxo do Dispatcher em vez de ter aba própria). A ordem
 da lista é a ordem das abas. Não precisa de migração, tela nem rota nova — a aba,
@@ -551,12 +551,18 @@ o select do modal, a pauta (`/relatorio`), o export e o MCP já enxergam o módu
 
 ### Testes do Módulo Financeiro (sandbox)
 
-O Financeiro também tem **testes no mesmo padrão dos Fluxos A/B/C**: no Dispatcher, a aba de
-fluxo **Financeiro** (só a visão *Testes*) lista os casos `FIN-01` a `FIN-17` — chamado,
-validação técnica e na operação, observações com autor, prints, Excel e pauta. Os casos são
-`TestCase` com `fluxo = "financeiro"`, agrupados pelo que o teste valida (valor do serviço,
-despesas, divergência/recusa/ajuste, repasse e tipo de técnico, fechamento/NF/pagamento).
-O desenho do processo e as pendências do Financeiro continuam na aba do módulo **Financeiro**.
+O Financeiro também tem **testes no mesmo padrão dos Fluxos A/B/C**, na própria aba
+**Financeiro** da barra de módulos (a mesma do processo e das pendências): ela ganhou duas
+seções, **Testes** (aberta por padrão) e **Pendências e processo** (o que já existia). A seção
+Testes lista os casos `FIN-01` a `FIN-17` — chamado, validação técnica e na operação,
+observações com autor, prints, Excel e pauta. Os casos são `TestCase` com `fluxo = "financeiro"`,
+agrupados pelo que o teste valida (valor do serviço, despesas, divergência/recusa/ajuste,
+repasse e tipo de técnico, fechamento/NF/pagamento).
+
+Quem liga isso é o campo `testes_fluxo` do catálogo (`app/modulos.py`): o módulo que o declara
+ganha a seção Testes com os casos daquele fluxo. O painel de testes do Dispatcher (indicadores,
+filtros, cartões) é um só — na aba do módulo ele é montado por dentro, e no Dispatcher volta
+pro lugar. Não há aba "Financeiro" entre os fluxos do Dispatcher.
 
 O que entrou veio do **retorno do time do Financeiro em 26/11/2026** (`app/seed_financeiro.py`):
 

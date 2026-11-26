@@ -552,11 +552,11 @@
   }
 
   function render() {
-    const flowCases = CASES.filter((c) => caseFlow(c) === currentFlow);
+    const flowCases = CASES.filter((c) => caseFlow(c) === fluxoTestes());
     const emptyEl = $("#flow-empty");
     if (!flowCases.length) {
       $("#cases").innerHTML = "";
-      $("#flow-empty-badge").textContent = flowLabel(currentFlow);
+      $("#flow-empty-badge").textContent = flowLabel(fluxoTestes());
       emptyEl.hidden = false;
       buildFilters(flowCases);
       updateStats();
@@ -814,7 +814,7 @@
 
   // ---------------- stats ----------------
   function updateStats() {
-    const flowCases = CASES.filter((c) => caseFlow(c) === currentFlow);
+    const flowCases = CASES.filter((c) => caseFlow(c) === fluxoTestes());
     // os KPIs contam pelo consolidado — "Aprovado" aqui quer dizer aprovado nos dois níveis
     const counts = {};
     STATUS_GERAIS.forEach((st) => { counts[st] = 0; });
@@ -849,9 +849,15 @@
   // marcador de fluxo (campo `fluxo`) e caem na aba certa; por ora tudo cai em C.
   let currentFlow = "C";
   function caseFlow(c) { return c.fluxo || "C"; }
+  // De qual fluxo são os testes que estão na tela: o da aba de fluxo do Dispatcher ou, quando a
+  // aba aberta é a de um módulo com testes (catálogo: `testes_fluxo`, ex.: Financeiro), o do módulo.
+  function fluxoTestes() {
+    const m = currentModule !== "dispatcher" && MODULOS_AJUSTE.find((x) => x.key === currentModule);
+    return (m && m.testes_fluxo) || currentFlow;
+  }
   // "Projetos" também é uma aba de fluxo do Dispatcher (sem testes nem situações: só o
-  // desenho do processo e as pendências) e o "Financeiro" só tem a visão de Testes (o
-  // desenho e as pendências dele ficam na aba do módulo Financeiro); os outros são "Fluxo A/B/C"
+  // desenho do processo e as pendências); os outros são "Fluxo A/B/C". "Financeiro" não é aba
+  // do Dispatcher: os testes dele moram na aba do módulo Financeiro (ver fluxoTestes).
   const FLOW_NOMES = { projetos: "Projetos", financeiro: "Financeiro" };
   const flowLabel = (flow) => FLOW_NOMES[flow] || "Fluxo " + flow;
 
@@ -977,13 +983,13 @@
   });
 
   $("#btn-present").addEventListener("click", () => {
-    const slides = flowShots(currentFlow);
+    const slides = flowShots(fluxoTestes());
     if (!slides.length) { toast("Nenhum print anexado ainda neste fluxo."); return; }
-    openCarousel(slides, 0, `Evidências — ${flowLabel(currentFlow)}`);
+    openCarousel(slides, 0, `Evidências — ${flowLabel(fluxoTestes())}`);
   });
 
   function updatePresentCount() {
-    const n = flowShots(currentFlow).length;
+    const n = flowShots(fluxoTestes()).length;
     const el = $("#present-count");
     if (el) el.textContent = n === 1 ? "1 print" : `${n} prints`;
     const btn = $("#btn-present");
@@ -1004,14 +1010,14 @@
   // Baixa o fluxo aberto no formato da planilha de acompanhamento (# / Estágio /
   // Problema encontrado / Ajuste solicitado / Status) — o servidor monta o .xlsx.
   $("#btn-export").addEventListener("click", () => {
-    const url = `/api/export?fluxo=${encodeURIComponent(currentFlow)}`;
+    const url = `/api/export?fluxo=${encodeURIComponent(fluxoTestes())}`;
     const a = document.createElement("a");
     a.href = url;
     a.rel = "noopener";
     document.body.appendChild(a);
     a.click();
     a.remove();
-    toast(`Exportando ${flowLabel(currentFlow)}...`);
+    toast(`Exportando ${flowLabel(fluxoTestes())}...`);
   });
 
   // ---------------- modal: criar / editar / excluir caso ----------------
@@ -1039,7 +1045,7 @@
     } else {
       form.reset();
       codeEl.hidden = true;
-      form.fluxo.value = currentFlow;   // teste novo entra no fluxo que está aberto
+      form.fluxo.value = fluxoTestes();   // teste novo entra no fluxo que está aberto
       form.grupo.value = "Grupo C";
       form.prioridade.value = "Média";
       form.frente.value = "A definir";
@@ -1080,7 +1086,11 @@
       }
       const targetFlow = payload.fluxo;
       await loadCases();
-      setFlow(targetFlow);   // leva você pro fluxo onde o teste ficou
+      // leva você pra onde o teste ficou: a aba do módulo (Financeiro) ou o fluxo do Dispatcher
+      if (!irParaTestesDoModulo(targetFlow)) {
+        if (currentModule !== "dispatcher") switchModule("dispatcher");
+        setFlow(targetFlow);
+      }
       closeCaseModal();
     } catch (err) {
       toast("Erro ao salvar: " + err.message, true);
@@ -2390,12 +2400,9 @@
   // Quais visões cada aba de fluxo tem: o Projetos só desenha processo e acompanha
   // pendências; o Fluxo A ganha as pendências da finalização; B e C ficam como eram.
   function visoesDoFluxo(flow) {
-    if (flow === "financeiro") return ["testes"];
     const base = flow === "projetos" ? ["fluxos"] : ["testes", "fluxos", "situacoes"];
     return moduloDoFluxo(flow) ? [...base, "pendencias"] : base;
   }
-  // a visão em que cada aba de fluxo abre quando a que estava aberta não existe nela
-  const visaoPadraoDoFluxo = (flow) => (flow === "projetos" ? "pendencias" : flow === "financeiro" ? "testes" : "situacoes");
   function mostraAbasDeVisao() {
     const validas = visoesDoFluxo(currentFlow);
     $$(".view-tab").forEach((t) => { t.hidden = !validas.includes(t.dataset.view); });
@@ -2404,7 +2411,7 @@
   function ajustaVisoesDoFluxo() {
     const validas = mostraAbasDeVisao();
     if (validas.includes(currentView)) switchView(currentView);   // refaz a visão pro fluxo novo
-    else switchView(visaoPadraoDoFluxo(currentFlow));
+    else switchView(currentFlow === "projetos" ? "pendencias" : "situacoes");
     atualizaContadorAba();
   }
 
@@ -5594,8 +5601,11 @@
     if (String(code).startsWith("AJT-")) { goToAjuste(code.slice(4)); return; }
     const c = findCase(code);
     closeActivityModal();
-    if (c && caseFlow(c) !== currentFlow) setFlow(caseFlow(c));
-    switchView("testes");
+    if (!(c && irParaTestesDoModulo(caseFlow(c)))) {   // senão o teste é de um fluxo do Dispatcher
+      if (currentModule !== "dispatcher") switchModule("dispatcher");
+      if (c && caseFlow(c) !== currentFlow) setFlow(caseFlow(c));
+      switchView("testes");
+    }
     if (activeFilters.status) {
       activeFilters.status = "";
       $$("#chips-status .chip").forEach((b) => b.classList.toggle("active", b.dataset.val === ""));
@@ -5752,6 +5762,55 @@
     else if (painelAjustes.parentNode !== painelNoTopo) painelNoTopo.insertBefore(painelAjustes, painelMarco);
   }
 
+  // Testes dentro da aba de um módulo (catálogo: `testes_fluxo`, ex.: Financeiro). O painel de
+  // testes do Dispatcher (#view-testes: indicadores, filtros, cartões) é um só, com ids únicos:
+  // na aba do módulo ele é montado dentro de #modulo-testes-slot; no Dispatcher, volta pro lugar.
+  const painelTestes = $("#view-testes");
+  const testesOrigem = painelTestes.parentNode;
+  const testesMarco = $("#view-fluxos");
+  let secaoModulo = "testes";   // "testes" | "pendencias" — a seção aberta nos módulos com testes
+  const moduloDoTestes = (fluxo) => (MODULOS_AJUSTE.find((m) => m.testes_fluxo === fluxo) || {}).key || null;
+  function aplicaSecoesDoModulo() {
+    const m = currentModule !== "dispatcher" ? MODULOS_AJUSTE.find((x) => x.key === currentModule) : null;
+    const comTestes = !!(m && m.testes_fluxo && !m.dispatcher_fluxo);
+    const slot = $("#modulo-testes-slot");
+    let trocouDeFluxo = false;   // os testes mostrados passaram a ser de outro fluxo: filtros do anterior não valem
+    if (comTestes) { if (painelTestes.parentNode !== slot) { slot.appendChild(painelTestes); trocouDeFluxo = true; } }
+    else if (painelTestes.parentNode !== testesOrigem) { testesOrigem.insertBefore(painelTestes, testesMarco); trocouDeFluxo = true; }
+    if (trocouDeFluxo) {
+      activeFilters.grupo = activeFilters.estagio = activeFilters.frente = activeFilters.status = "";
+      const busca = $("#f-busca");
+      if (busca) busca.value = "";
+      render();
+    }
+    const verTestes = comTestes && secaoModulo === "testes";
+    $("#modulo-secoes").hidden = !comTestes;
+    $$("#modulo-secoes .secao-tab").forEach((t) => {
+      const on = t.dataset.secao === (verTestes ? "testes" : "pendencias");
+      t.classList.toggle("active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    slot.hidden = !verTestes;
+    $("#ajustes-corpo").hidden = comTestes && verTestes;
+    // no Dispatcher, quem manda é a visão aberta; na aba do módulo, a seção
+    painelTestes.hidden = comTestes ? !verTestes : currentView !== "testes";
+    if (verTestes) render();
+  }
+  $("#modulo-secoes").addEventListener("click", (e) => {
+    const t = e.target.closest(".secao-tab");
+    if (!t) return;
+    secaoModulo = t.dataset.secao;
+    aplicaSecoesDoModulo();
+  });
+  // leva a tela até os testes de um fluxo que mora na aba de um módulo; false se o fluxo é do Dispatcher
+  function irParaTestesDoModulo(fluxo) {
+    const mod = moduloDoTestes(fluxo);
+    if (!mod) return false;
+    secaoModulo = "testes";
+    if (currentModule !== mod) switchModule(mod); else aplicaSecoesDoModulo();
+    return true;
+  }
+
   // levar a tela até um módulo, onde quer que ele more: aba própria ou visão Pendências do Dispatcher
   let pularRecargaAjustes = false;   // irParaModulo(..., {recarregar:false}): a lista já está na mão
   function irParaModulo(key, opts) {
@@ -5812,6 +5871,7 @@
       toast("Não consegui carregar os módulos de ajustes: " + e.message, true);
     }
     renderModuloTabs();
+    aplicaSecoesDoModulo();
     atualizaContadorAba();
     // se a tela já estava numa visão que depende do catálogo (ex.: Pendências), refaz
     mostraAbasDeVisao();
@@ -5850,6 +5910,7 @@
         loadDiagrams();
       }
     }
+    aplicaSecoesDoModulo();
     if (mod === "agenda") loadAgenda();
     if (mod === "todo") loadTodo();
     if (mod === "tecnicos") { loadTecnicos(); loadApkInfo(); }
