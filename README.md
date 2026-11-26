@@ -553,7 +553,7 @@ o select do modal, a pauta (`/relatorio`), o export e o MCP já enxergam o módu
 
 O Financeiro também tem **testes no mesmo padrão dos Fluxos A/B/C**, na própria aba
 **Financeiro** da barra de módulos (a mesma do processo e das pendências): ela ganhou duas
-seções, **Testes** (aberta por padrão) e **Pendências e processo** (o que já existia). A seção
+seções, **Testes** (aberta por padrão), **Fluxograma** (os diagramas do processo) e **Pendências** (as levas de ajustes). A seção
 Testes lista os casos `FIN-01` a `FIN-17` — chamado, validação técnica e na operação,
 observações com autor, prints, Excel e pauta. Os casos são `TestCase` com `fluxo = "financeiro"`,
 agrupados pelo que o teste valida (valor do serviço, despesas, divergência/recusa/ajuste,

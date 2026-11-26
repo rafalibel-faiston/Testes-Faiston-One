@@ -5768,7 +5768,7 @@
   const painelTestes = $("#view-testes");
   const testesOrigem = painelTestes.parentNode;
   const testesMarco = $("#view-fluxos");
-  let secaoModulo = "testes";   // "testes" | "pendencias" — a seção aberta nos módulos com testes
+  let secaoModulo = "testes";   // "testes" | "fluxograma" | "pendencias" — a seção aberta nos módulos com testes
   const moduloDoTestes = (fluxo) => (MODULOS_AJUSTE.find((m) => m.testes_fluxo === fluxo) || {}).key || null;
   function aplicaSecoesDoModulo() {
     const m = currentModule !== "dispatcher" ? MODULOS_AJUSTE.find((x) => x.key === currentModule) : null;
@@ -5783,15 +5783,22 @@
       if (busca) busca.value = "";
       render();
     }
-    const verTestes = comTestes && secaoModulo === "testes";
+    // aba Fluxograma: só nos módulos com processo a desenhar (catálogo: processo=true)
+    const comFluxograma = comTestes && !!m.processo;
+    if (secaoModulo === "fluxograma" && !comFluxograma) secaoModulo = "pendencias";
+    const secao = comTestes ? secaoModulo : "";
+    const verTestes = secao === "testes";
     $("#modulo-secoes").hidden = !comTestes;
     $$("#modulo-secoes .secao-tab").forEach((t) => {
-      const on = t.dataset.secao === (verTestes ? "testes" : "pendencias");
+      if (t.dataset.secao === "fluxograma") t.hidden = !comFluxograma;
+      const on = t.dataset.secao === secao;
       t.classList.toggle("active", on);
       t.setAttribute("aria-selected", on ? "true" : "false");
     });
     slot.hidden = !verTestes;
-    $("#ajustes-corpo").hidden = comTestes && verTestes;
+    $("#ajustes-corpo").hidden = verTestes;
+    // Fluxograma mostra só o processo; Pendências, só as levas de ajustes (sem seção: tudo junto, como antes)
+    $("#ajustes-corpo").dataset.secao = comFluxograma && !verTestes ? secao : "";
     // no Dispatcher, quem manda é a visão aberta; na aba do módulo, a seção
     painelTestes.hidden = comTestes ? !verTestes : currentView !== "testes";
     if (verTestes) render();

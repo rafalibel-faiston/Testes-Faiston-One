@@ -13,7 +13,7 @@ Campos opcionais:
   de pendências, o editor de diagramas (os mesmos dos fluxos do Dispatcher, guardados
   com `fluxo` = a `key` do módulo).
 - `testes_fluxo` — o módulo também tem casos de teste (no padrão dos Fluxos A/B/C): a aba ganha
-  a seção **Testes**, com os casos cujo `fluxo` é essa chave, ao lado de **Pendências e processo**.
+  a seção **Testes**, com os casos cujo `fluxo` é essa chave, ao lado de **Fluxograma** (os diagramas do processo, quando `processo=true`) e **Pendências**.
 - `dispatcher_fluxo` — o módulo não tem aba própria na barra: ele mora dentro do
   Dispatcher, na visão "Pendências" da aba de fluxo indicada ("projetos"...).
 

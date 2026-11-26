@@ -1161,6 +1161,9 @@ footer { max-width:1160px; margin:10px auto 0; padding:0 24px; color:var(--text-
 .secao-tab.active svg { color:#fff; }
 .modulo-secoes { margin:18px 0 14px; }
 #modulo-testes-slot[hidden], #ajustes-corpo[hidden] { display:none; }
+/* módulo com a aba Fluxograma: o processo (diagramas) e as pendências não dividem a mesma tela */
+#ajustes-corpo[data-secao="pendencias"] #ajustes-processo,
+#ajustes-corpo[data-secao="fluxograma"] #ajustes-pend { display:none; }
 #view-fluxos[hidden], #view-testes[hidden] { display:none; }
 
 /* ---------- diagramas (aba Fluxos) ---------- */
